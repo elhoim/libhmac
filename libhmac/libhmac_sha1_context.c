@@ -695,17 +695,19 @@ int libhmac_internal_sha1_context_reset(
 	}
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_SHA1 )
+#if defined( HAVE_EVP_DIGESTINIT_EX2 )
 	/* The message digest type is not set so that the current one is used
 	 */
-#if defined( HAVE_EVP_DIGESTINIT_EX2 )
 	if( EVP_DigestInit_ex2(
 	     internal_context->evp_md_context,
 	     NULL,
 	     NULL ) != 1 )
 #else
+	/* The message digest type is set since LibreSSL does not support reusing the current one
+	 */
 	if( EVP_DigestInit_ex(
 	     internal_context->evp_md_context,
-	     NULL,
+	     EVP_sha1(),
 	     NULL ) != 1 )
 #endif
 	{
