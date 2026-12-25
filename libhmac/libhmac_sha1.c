@@ -530,28 +530,15 @@ int libhmac_sha1_calculate_hmac(
 
 		goto on_error;
 	}
-	if( libhmac_sha1_context_free(
-	     &context,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-		 "%s: unable to free context.",
-		 function );
-
-		goto on_error;
-	}
-	if( libhmac_sha1_context_initialize(
-	     &context,
+	if( libhmac_internal_sha1_context_reset(
+	     (libhmac_internal_sha1_context_t *) context,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to initialize context.",
+		 "%s: unable to reset context.",
 		 function );
 
 		goto on_error;

@@ -103,6 +103,10 @@ int libhmac_sha512_context_initialize(
      libhmac_sha512_context_t **context,
      libcerror_error_t **error );
 
+int libhmac_internal_sha512_context_reset(
+     libhmac_internal_sha512_context_t *internal_context,
+     libcerror_error_t **error );
+
 LIBHMAC_EXTERN \
 int libhmac_sha512_context_free(
      libhmac_sha512_context_t **context,
