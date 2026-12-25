@@ -108,6 +108,11 @@ int libhmac_sha512_context_free(
      libhmac_sha512_context_t **context,
      libcerror_error_t **error );
 
+int libhmac_sha512_context_copy(
+     libhmac_sha512_context_t *destination_context,
+     const libhmac_sha512_context_t *source_context,
+     libcerror_error_t **error );
+
 LIBHMAC_EXTERN \
 int libhmac_sha512_context_update(
      libhmac_sha512_context_t *context,

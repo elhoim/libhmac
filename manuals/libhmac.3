@@ -168,6 +168,19 @@ SHA1 functions
 .Fa "libhmac_error_t **error"
 .Fc
 .fi
+.nf
+.Ft int
+.Fo libhmac_sha1_calculate_pbkdf2
+.Fa "const uint8_t *password"
+.Fa "size_t password_size"
+.Fa "const uint8_t *salt"
+.Fa "size_t salt_size"
+.Fa "uint32_t number_of_iterations"
+.Fa "uint8_t *output_data"
+.Fa "size_t output_data_size"
+.Fa "libhmac_error_t **error"
+.Fc
+.fi
 .Pp
 SHA-224 context functions
 .nf
@@ -226,6 +239,19 @@ SHA-224 functions
 .Fa "libhmac_error_t **error"
 .Fc
 .fi
+.nf
+.Ft int
+.Fo libhmac_sha224_calculate_pbkdf2
+.Fa "const uint8_t *password"
+.Fa "size_t password_size"
+.Fa "const uint8_t *salt"
+.Fa "size_t salt_size"
+.Fa "uint32_t number_of_iterations"
+.Fa "uint8_t *output_data"
+.Fa "size_t output_data_size"
+.Fa "libhmac_error_t **error"
+.Fc
+.fi
 .Pp
 SHA-256 context functions
 .nf
@@ -239,6 +265,14 @@ SHA-256 context functions
 .Ft int
 .Fo libhmac_sha256_context_free
 .Fa "libhmac_sha256_context_t **context"
+.Fa "libhmac_error_t **error"
+.Fc
+.fi
+.nf
+.Ft int
+.Fo libhmac_sha256_context_copy
+.Fa "libhmac_sha256_context_t *destination_context"
+.Fa "const libhmac_sha256_context_t *source_context"
 .Fa "libhmac_error_t **error"
 .Fc
 .fi
@@ -281,6 +315,19 @@ SHA-256 functions
 .Fa "size_t size"
 .Fa "uint8_t *hmac"
 .Fa "size_t hmac_size"
+.Fa "libhmac_error_t **error"
+.Fc
+.fi
+.nf
+.Ft int
+.Fo libhmac_sha256_calculate_pbkdf2
+.Fa "const uint8_t *password"
+.Fa "size_t password_size"
+.Fa "const uint8_t *salt"
+.Fa "size_t salt_size"
+.Fa "uint32_t number_of_iterations"
+.Fa "uint8_t *output_data"
+.Fa "size_t output_data_size"
 .Fa "libhmac_error_t **error"
 .Fc
 .fi
@@ -339,6 +386,19 @@ SHA-512 functions
 .Fa "size_t size"
 .Fa "uint8_t *hmac"
 .Fa "size_t hmac_size"
+.Fa "libhmac_error_t **error"
+.Fc
+.fi
+.nf
+.Ft int
+.Fo libhmac_sha512_calculate_pbkdf2
+.Fa "const uint8_t *password"
+.Fa "size_t password_size"
+.Fa "const uint8_t *salt"
+.Fa "size_t salt_size"
+.Fa "uint32_t number_of_iterations"
+.Fa "uint8_t *output_data"
+.Fa "size_t output_data_size"
 .Fa "libhmac_error_t **error"
 .Fc
 .fi

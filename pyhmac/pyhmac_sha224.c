@@ -323,3 +323,143 @@ PyObject *pyhmac_sha224_calculate_hmac(
 	return( bytes_object );
 }
 
+/* Calculates the SHA224 PBKDF2 of the password
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyhmac_sha224_calculate_pbkdf2(
+           PyObject *self PYHMAC_ATTRIBUTE_UNUSED,
+           PyObject *arguments,
+           PyObject *keywords )
+{
+	PyObject *bytes_object          = NULL;
+	PyObject *password_object       = NULL;
+	PyObject *salt_object           = NULL;
+	libcerror_error_t *error        = NULL;
+	char *output_data               = NULL;
+	char *password                  = NULL;
+	char *salt                      = NULL;
+	static char *function           = "pyhmac_sha224_calculate_pbkdf2";
+	static char *keyword_list[]     = { "password", "salt", "number_of_iterations", "output_size", NULL };
+	Py_ssize_t number_of_iterations = 0;
+	Py_ssize_t output_data_size     = 0;
+	Py_ssize_t password_size        = 0;
+	Py_ssize_t salt_size            = 0;
+	int result                      = 0;
+
+	PYHMAC_UNREFERENCED_PARAMETER( self )
+
+	if( PyArg_ParseTupleAndKeywords(
+	     arguments,
+	     keywords,
+	     "OOnn",
+	     keyword_list,
+	     &password_object,
+	     &salt_object,
+	     &number_of_iterations,
+	     &output_data_size ) == 0 )
+	{
+		return( NULL );
+	}
+#if PY_MAJOR_VERSION >= 3
+	if( PyBytes_AsStringAndSize(
+	     password_object,
+	     &password,
+	     &password_size ) == -1 )
+	{
+		return( NULL );
+	}
+	if( PyBytes_AsStringAndSize(
+	     salt_object,
+	     &salt,
+	     &salt_size ) == -1 )
+	{
+		return( NULL );
+	}
+#else
+	if( PyString_AsStringAndSize(
+	     password_object,
+	     &password,
+	     &password_size ) == -1 )
+	{
+		return( NULL );
+	}
+	if( PyString_AsStringAndSize(
+	     salt_object,
+	     &salt,
+	     &salt_size ) == -1 )
+	{
+		return( NULL );
+	}
+#endif
+	if( ( number_of_iterations <= 0 )
+	 || ( (size_t) number_of_iterations > (size_t) UINT32_MAX ) )
+	{
+		PyErr_Format(
+		 PyExc_ValueError,
+		 "%s: invalid number of iterations value out of bounds.",
+		 function );
+
+		return( NULL );
+	}
+	if( output_data_size <= 0 )
+	{
+		PyErr_Format(
+		 PyExc_ValueError,
+		 "%s: invalid output size value out of bounds.",
+		 function );
+
+		return( NULL );
+	}
+#if PY_MAJOR_VERSION >= 3
+	bytes_object = PyBytes_FromStringAndSize(
+	                NULL,
+	                output_data_size );
+#else
+	bytes_object = PyString_FromStringAndSize(
+	                NULL,
+	                output_data_size );
+#endif
+	if( bytes_object == NULL )
+	{
+		return( NULL );
+	}
+#if PY_MAJOR_VERSION >= 3
+	output_data = PyBytes_AsString(
+	               bytes_object );
+#else
+	output_data = PyString_AsString(
+	               bytes_object );
+#endif
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libhmac_sha224_calculate_pbkdf2(
+	          (uint8_t *) password,
+	          (size_t) password_size,
+	          (uint8_t *) salt,
+	          (size_t) salt_size,
+	          (uint32_t) number_of_iterations,
+	          (uint8_t *) output_data,
+	          (size_t) output_data_size,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
+	{
+		pyhmac_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to calculate SHA224 PBKDF2 of password.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		Py_DecRef(
+		 bytes_object );
+
+		return( NULL );
+	}
+	return( bytes_object );
+}
+

@@ -20,6 +20,7 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <memory.h>
 #include <types.h>
 
@@ -709,6 +710,590 @@ on_error:
 
 		memory_free(
 		 key_data );
+	}
+	return( -1 );
+}
+
+/* Calculates the SHA-256 PBKDF2 of the password
+ * PBKDF2 is defined in RFC 8018, with SHA-256 HMAC as the pseudorandom function
+ * Returns 1 if successful or -1 on error
+ */
+int libhmac_sha256_calculate_pbkdf2(
+     const uint8_t *password,
+     size_t password_size,
+     const uint8_t *salt,
+     size_t salt_size,
+     uint32_t number_of_iterations,
+     uint8_t *output_data,
+     size_t output_data_size,
+     libcerror_error_t **error )
+{
+	uint8_t block_data[ LIBHMAC_SHA256_HASH_SIZE ];
+	uint8_t block_index_data[ 4 ];
+	uint8_t hash[ LIBHMAC_SHA256_HASH_SIZE ];
+	uint8_t padding[ LIBHMAC_SHA256_BLOCK_SIZE ];
+
+	libhmac_sha256_context_t *context       = NULL;
+	libhmac_sha256_context_t *inner_context = NULL;
+	libhmac_sha256_context_t *outer_context = NULL;
+	static char *function                   = "libhmac_sha256_calculate_pbkdf2";
+	size_t copy_size                        = 0;
+	size_t output_data_offset               = 0;
+	uint32_t block_index                    = 0;
+	uint32_t iteration                      = 0;
+	uint8_t byte_index                      = 0;
+
+	if( password == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid password.",
+		 function );
+
+		return( -1 );
+	}
+	if( password_size > (size_t) SSIZE_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid password size value exceeds maximum.",
+		 function );
+
+		return( -1 );
+	}
+	if( salt == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid salt.",
+		 function );
+
+		return( -1 );
+	}
+	if( salt_size > (size_t) SSIZE_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid salt size value exceeds maximum.",
+		 function );
+
+		return( -1 );
+	}
+	if( number_of_iterations == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_ZERO_OR_LESS,
+		 "%s: invalid number of iterations value zero or less.",
+		 function );
+
+		return( -1 );
+	}
+	if( output_data == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid output data.",
+		 function );
+
+		return( -1 );
+	}
+	if( output_data_size == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_ZERO_OR_LESS,
+		 "%s: invalid output data size value zero or less.",
+		 function );
+
+		return( -1 );
+	}
+	/* The block index is a 32-bit value
+	 */
+	if( ( output_data_size > (size_t) SSIZE_MAX )
+	 || ( ( ( output_data_size - 1 ) / LIBHMAC_SHA256_HASH_SIZE ) >= (size_t) UINT32_MAX ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid output data size value exceeds maximum.",
+		 function );
+
+		return( -1 );
+	}
+	if( memory_set(
+	     padding,
+	     0,
+	     LIBHMAC_SHA256_BLOCK_SIZE ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear padding.",
+		 function );
+
+		goto on_error;
+	}
+	if( password_size <= LIBHMAC_SHA256_BLOCK_SIZE )
+	{
+		if( memory_copy(
+		     padding,
+		     password,
+		     password_size ) == NULL )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_MEMORY,
+			 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
+			 "%s: unable to copy password to padding.",
+			 function );
+
+			goto on_error;
+		}
+	}
+	else
+	{
+		if( libhmac_sha256_calculate(
+		     password,
+		     password_size,
+		     padding,
+		     LIBHMAC_SHA256_HASH_SIZE,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+			 "%s: unable to calculate SHA-256 of password.",
+			 function );
+
+			goto on_error;
+		}
+	}
+	for( byte_index = 0;
+	     byte_index < LIBHMAC_SHA256_BLOCK_SIZE;
+	     byte_index++ )
+	{
+		padding[ byte_index ] ^= 0x36;
+	}
+	/* The state of the hash after the inner and outer padding is the same for every iteration
+	 */
+	if( libhmac_sha256_context_initialize(
+	     &inner_context,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to initialize inner context.",
+		 function );
+
+		goto on_error;
+	}
+	if( libhmac_sha256_context_update(
+	     inner_context,
+	     padding,
+	     LIBHMAC_SHA256_BLOCK_SIZE,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to update inner context.",
+		 function );
+
+		goto on_error;
+	}
+	for( byte_index = 0;
+	     byte_index < LIBHMAC_SHA256_BLOCK_SIZE;
+	     byte_index++ )
+	{
+		padding[ byte_index ] ^= 0x36 ^ 0x5c;
+	}
+	if( libhmac_sha256_context_initialize(
+	     &outer_context,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to initialize outer context.",
+		 function );
+
+		goto on_error;
+	}
+	if( libhmac_sha256_context_update(
+	     outer_context,
+	     padding,
+	     LIBHMAC_SHA256_BLOCK_SIZE,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to update outer context.",
+		 function );
+
+		goto on_error;
+	}
+	if( memory_set(
+	     padding,
+	     0,
+	     LIBHMAC_SHA256_BLOCK_SIZE ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear padding.",
+		 function );
+
+		goto on_error;
+	}
+	if( libhmac_sha256_context_initialize(
+	     &context,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to initialize context.",
+		 function );
+
+		goto on_error;
+	}
+	while( output_data_offset < output_data_size )
+	{
+		block_index++;
+
+		byte_stream_copy_from_uint32_big_endian(
+		 block_index_data,
+		 block_index );
+
+		if( memory_set(
+		     block_data,
+		     0,
+		     LIBHMAC_SHA256_HASH_SIZE ) == NULL )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_MEMORY,
+			 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+			 "%s: unable to clear block data.",
+			 function );
+
+			goto on_error;
+		}
+		for( iteration = 0;
+		     iteration < number_of_iterations;
+		     iteration++ )
+		{
+			if( libhmac_sha256_context_copy(
+			     context,
+			     inner_context,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+				 "%s: unable to copy inner context.",
+				 function );
+
+				goto on_error;
+			}
+			if( iteration == 0 )
+			{
+				if( libhmac_sha256_context_update(
+				     context,
+				     salt,
+				     salt_size,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+					 "%s: unable to update context.",
+					 function );
+
+					goto on_error;
+				}
+				if( libhmac_sha256_context_update(
+				     context,
+				     block_index_data,
+				     4,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+					 "%s: unable to update context.",
+					 function );
+
+					goto on_error;
+				}
+			}
+			else
+			{
+				if( libhmac_sha256_context_update(
+				     context,
+				     hash,
+				     LIBHMAC_SHA256_HASH_SIZE,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+					 "%s: unable to update context.",
+					 function );
+
+					goto on_error;
+				}
+			}
+			if( libhmac_sha256_context_finalize(
+			     context,
+			     hash,
+			     LIBHMAC_SHA256_HASH_SIZE,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+				 "%s: unable to finalize context.",
+				 function );
+
+				goto on_error;
+			}
+			if( libhmac_sha256_context_copy(
+			     context,
+			     outer_context,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+				 "%s: unable to copy outer context.",
+				 function );
+
+				goto on_error;
+			}
+			if( libhmac_sha256_context_update(
+			     context,
+			     hash,
+			     LIBHMAC_SHA256_HASH_SIZE,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+				 "%s: unable to update context.",
+				 function );
+
+				goto on_error;
+			}
+			if( libhmac_sha256_context_finalize(
+			     context,
+			     hash,
+			     LIBHMAC_SHA256_HASH_SIZE,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+				 "%s: unable to finalize context.",
+				 function );
+
+				goto on_error;
+			}
+			for( byte_index = 0;
+			     byte_index < LIBHMAC_SHA256_HASH_SIZE;
+			     byte_index++ )
+			{
+				block_data[ byte_index ] ^= hash[ byte_index ];
+			}
+		}
+		copy_size = output_data_size - output_data_offset;
+
+		if( copy_size > LIBHMAC_SHA256_HASH_SIZE )
+		{
+			copy_size = LIBHMAC_SHA256_HASH_SIZE;
+		}
+		if( memory_copy(
+		     &( output_data[ output_data_offset ] ),
+		     block_data,
+		     copy_size ) == NULL )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_MEMORY,
+			 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
+			 "%s: unable to copy block data to output data.",
+			 function );
+
+			goto on_error;
+		}
+		output_data_offset += copy_size;
+	}
+	/* Finalize the contexts to clear the state that was derived from the password
+	 */
+	if( libhmac_sha256_context_finalize(
+	     inner_context,
+	     hash,
+	     LIBHMAC_SHA256_HASH_SIZE,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+		 "%s: unable to finalize inner context.",
+		 function );
+
+		goto on_error;
+	}
+	if( libhmac_sha256_context_finalize(
+	     outer_context,
+	     hash,
+	     LIBHMAC_SHA256_HASH_SIZE,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+		 "%s: unable to finalize outer context.",
+		 function );
+
+		goto on_error;
+	}
+	if( memory_set(
+	     hash,
+	     0,
+	     LIBHMAC_SHA256_HASH_SIZE ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear hash.",
+		 function );
+
+		goto on_error;
+	}
+	if( memory_set(
+	     block_data,
+	     0,
+	     LIBHMAC_SHA256_HASH_SIZE ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear block data.",
+		 function );
+
+		goto on_error;
+	}
+	if( libhmac_sha256_context_free(
+	     &context,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+		 "%s: unable to free context.",
+		 function );
+
+		goto on_error;
+	}
+	if( libhmac_sha256_context_free(
+	     &outer_context,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+		 "%s: unable to free outer context.",
+		 function );
+
+		goto on_error;
+	}
+	if( libhmac_sha256_context_free(
+	     &inner_context,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+		 "%s: unable to free inner context.",
+		 function );
+
+		goto on_error;
+	}
+	return( 1 );
+
+on_error:
+	memory_set(
+	 padding,
+	 0,
+	 LIBHMAC_SHA256_BLOCK_SIZE );
+
+	memory_set(
+	 hash,
+	 0,
+	 LIBHMAC_SHA256_HASH_SIZE );
+
+	memory_set(
+	 block_data,
+	 0,
+	 LIBHMAC_SHA256_HASH_SIZE );
+
+	if( context != NULL )
+	{
+		libhmac_sha256_context_free(
+		 &context,
+		 NULL );
+	}
+	if( outer_context != NULL )
+	{
+		libhmac_sha256_context_free(
+		 &outer_context,
+		 NULL );
+	}
+	if( inner_context != NULL )
+	{
+		libhmac_sha256_context_free(
+		 &inner_context,
+		 NULL );
 	}
 	return( -1 );
 }

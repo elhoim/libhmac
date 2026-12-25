@@ -109,6 +109,12 @@ int libhmac_sha256_context_free(
      libcerror_error_t **error );
 
 LIBHMAC_EXTERN \
+int libhmac_sha256_context_copy(
+     libhmac_sha256_context_t *destination_context,
+     const libhmac_sha256_context_t *source_context,
+     libcerror_error_t **error );
+
+LIBHMAC_EXTERN \
 int libhmac_sha256_context_update(
      libhmac_sha256_context_t *context,
      const uint8_t *buffer,

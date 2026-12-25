@@ -41,6 +41,11 @@ PyObject *pyhmac_sha256_calculate_hmac(
            PyObject *arguments,
            PyObject *keywords );
 
+PyObject *pyhmac_sha256_calculate_pbkdf2(
+           PyObject *self,
+           PyObject *arguments,
+           PyObject *keywords );
+
 #if defined( __cplusplus )
 }
 #endif

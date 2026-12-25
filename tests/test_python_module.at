@@ -85,4 +85,4 @@ m4_define([AT_SETUP],
 SETUP_PYTHON_HELPER_FUNCTIONS
 
 RUN_TEST_SCRIPTS(
-  [support])
+  [pbkdf2 support])
