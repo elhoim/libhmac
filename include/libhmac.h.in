@@ -334,6 +334,20 @@ int libhmac_sha1_calculate_hmac(
      size_t hmac_size,
      libhmac_error_t **error );
 
+/* Calculates the SHA1 PBKDF2 of the password
+ * Returns 1 if successful or -1 on error
+ */
+LIBHMAC_EXTERN \
+int libhmac_sha1_calculate_pbkdf2(
+     const uint8_t *password,
+     size_t password_size,
+     const uint8_t *salt,
+     size_t salt_size,
+     uint32_t number_of_iterations,
+     uint8_t *output_data,
+     size_t output_data_size,
+     libhmac_error_t **error );
+
 /* -------------------------------------------------------------------------
  * SHA-224 context functions
  * ------------------------------------------------------------------------- */
@@ -456,6 +470,20 @@ int libhmac_sha224_calculate_hmac(
      size_t hmac_size,
      libhmac_error_t **error );
 
+/* Calculates the SHA-224 PBKDF2 of the password
+ * Returns 1 if successful or -1 on error
+ */
+LIBHMAC_EXTERN \
+int libhmac_sha224_calculate_pbkdf2(
+     const uint8_t *password,
+     size_t password_size,
+     const uint8_t *salt,
+     size_t salt_size,
+     uint32_t number_of_iterations,
+     uint8_t *output_data,
+     size_t output_data_size,
+     libhmac_error_t **error );
+
 /* -------------------------------------------------------------------------
  * SHA-256 context functions
  * ------------------------------------------------------------------------- */
@@ -475,6 +503,16 @@ int libhmac_sha256_context_initialize(
 LIBHMAC_EXTERN \
 int libhmac_sha256_context_free(
      libhmac_sha256_context_t **context,
+     libhmac_error_t **error );
+
+/* Copies the state of a SHA-256 context to another SHA-256 context
+ * Both contexts need to be initialized
+ * Returns 1 if successful or -1 on error
+ */
+LIBHMAC_EXTERN \
+int libhmac_sha256_context_copy(
+     libhmac_sha256_context_t *destination_context,
+     const libhmac_sha256_context_t *source_context,
      libhmac_error_t **error );
 
 /* Updates the SHA-256 context
@@ -576,6 +614,20 @@ int libhmac_sha256_calculate_hmac(
      size_t size,
      uint8_t *hmac,
      size_t hmac_size,
+     libhmac_error_t **error );
+
+/* Calculates the SHA-256 PBKDF2 of the password
+ * Returns 1 if successful or -1 on error
+ */
+LIBHMAC_EXTERN \
+int libhmac_sha256_calculate_pbkdf2(
+     const uint8_t *password,
+     size_t password_size,
+     const uint8_t *salt,
+     size_t salt_size,
+     uint32_t number_of_iterations,
+     uint8_t *output_data,
+     size_t output_data_size,
      libhmac_error_t **error );
 
 /* -------------------------------------------------------------------------
@@ -698,6 +750,20 @@ int libhmac_sha512_calculate_hmac(
      size_t size,
      uint8_t *hmac,
      size_t hmac_size,
+     libhmac_error_t **error );
+
+/* Calculates the SHA-512 PBKDF2 of the password
+ * Returns 1 if successful or -1 on error
+ */
+LIBHMAC_EXTERN \
+int libhmac_sha512_calculate_pbkdf2(
+     const uint8_t *password,
+     size_t password_size,
+     const uint8_t *salt,
+     size_t salt_size,
+     uint32_t number_of_iterations,
+     uint8_t *output_data,
+     size_t output_data_size,
      libhmac_error_t **error );
 
 #if defined( __cplusplus )

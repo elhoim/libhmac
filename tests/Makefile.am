@@ -37,6 +37,7 @@ input_FILES = \
 	input/public/test8
 
 check_SCRIPTS = \
+	pyhmac_test_pbkdf2.py \
 	pyhmac_test_support.py
 
 check_PROGRAMS = \

@@ -725,6 +725,78 @@ int libhmac_sha1_context_free(
 	return( 1 );
 }
 
+/* Copies the state of a SHA1 context to another SHA1 context
+ * Both contexts need to be initialized
+ * Returns 1 if successful or -1 on error
+ */
+int libhmac_sha1_context_copy(
+     libhmac_sha1_context_t *destination_context,
+     const libhmac_sha1_context_t *source_context,
+     libcerror_error_t **error )
+{
+	libhmac_internal_sha1_context_t *internal_destination_context = NULL;
+	libhmac_internal_sha1_context_t *internal_source_context      = NULL;
+	static char *function                                         = "libhmac_sha1_context_copy";
+
+	if( destination_context == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid destination context.",
+		 function );
+
+		return( -1 );
+	}
+	if( source_context == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid source context.",
+		 function );
+
+		return( -1 );
+	}
+	internal_destination_context = (libhmac_internal_sha1_context_t *) destination_context;
+	internal_source_context      = (libhmac_internal_sha1_context_t *) source_context;
+
+#if defined( HAVE_LIBCRYPTO ) && !defined( HAVE_OPENSSL_SHA_H ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_SHA1 )
+	if( EVP_MD_CTX_copy_ex(
+	     internal_destination_context->evp_md_context,
+	     internal_source_context->evp_md_context ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+		 "%s: unable to copy EVP message digest context.",
+		 function );
+
+		return( -1 );
+	}
+#else
+	if( memory_copy(
+	     internal_destination_context,
+	     internal_source_context,
+	     sizeof( libhmac_internal_sha1_context_t ) ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
+		 "%s: unable to copy context.",
+		 function );
+
+		return( -1 );
+	}
+#endif /* defined( HAVE_LIBCRYPTO ) && !defined( HAVE_OPENSSL_SHA_H ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_SHA1 ) */
+
+	return( 1 );
+}
+
 #if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_SHA_H ) && defined( SHA_DIGEST_LENGTH )
 
 /* Updates the SHA1 context using OpenSSL

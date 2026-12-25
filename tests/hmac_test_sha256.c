@@ -72,6 +72,43 @@ struct hmac_test_sha256_test_vector
 	size_t hmac_size;
 };
 
+typedef struct hmac_test_sha256_pbkdf2_test_vector hmac_test_sha256_pbkdf2_test_vector_t;
+
+struct hmac_test_sha256_pbkdf2_test_vector
+{
+	/* The description
+	 */
+	const char *description;
+
+	/* The password
+	 */
+	const char *password;
+
+	/* The password size
+	 */
+	size_t password_size;
+
+	/* The salt
+	 */
+	const char *salt;
+
+	/* The salt size
+	 */
+	size_t salt_size;
+
+	/* The number of iterations
+	 */
+	uint32_t number_of_iterations;
+
+	/* The expected output data
+	 */
+	uint8_t output_data[ 65 ];
+
+	/* The output data size
+	 */
+	size_t output_data_size;
+};
+
 /* Tests the libhmac_sha256_calculate function
  * Returns 1 if successful or 0 if not
  */
@@ -655,6 +692,375 @@ int hmac_test_sha256_calculate_hmac(
 		          test_vectors[ 0 ].data,
 		          test_vectors[ 0 ].data_size,
 		          hmac,
+		          LIBHMAC_SHA256_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_memset_attempts_before_fail != -1 )
+		{
+			hmac_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* !defined( HAVE_LIBCRYPTO ) */
+
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libhmac_sha256_calculate_pbkdf2 function
+ * Returns 1 if successful or 0 if not
+ */
+int hmac_test_sha256_calculate_pbkdf2(
+     void )
+{
+	uint8_t output_data[ 66 ];
+	uint8_t password[ 8 ] = { 'p', 'a', 's', 's', 'w', 'o', 'r', 'd' };
+	uint8_t salt[ 4 ]     = { 's', 'a', 'l', 't' };
+
+	/* The expected output of the RFC test vectors is that of the RFC, the other is calculated with Python hashlib
+	 */
+	hmac_test_sha256_pbkdf2_test_vector_t test_vectors[ 11 ] = {
+		{ "RFC 7914 test vector 1",
+		  "passwd", 6,
+		  "salt", 4,
+		  1,
+		  { 0x55, 0xac, 0x04, 0x6e, 0x56, 0xe3, 0x08, 0x9f, 0xec, 0x16, 0x91, 0xc2, 0x25, 0x44, 0xb6, 0x05,
+		    0xf9, 0x41, 0x85, 0x21, 0x6d, 0xde, 0x04, 0x65, 0xe6, 0x8b, 0x9d, 0x57, 0xc2, 0x0d, 0xac, 0xbc,
+		    0x49, 0xca, 0x9c, 0xcc, 0xf1, 0x79, 0xb6, 0x45, 0x99, 0x16, 0x64, 0xb3, 0x9d, 0x77, 0xef, 0x31,
+		    0x7c, 0x71, 0xb8, 0x45, 0xb1, 0xe3, 0x0b, 0xd5, 0x09, 0x11, 0x20, 0x41, 0xd3, 0xa1, 0x97, 0x83 }, 64 },
+		{ "RFC 7914 test vector 2",
+		  "Password", 8,
+		  "NaCl", 4,
+		  80000,
+		  { 0x4d, 0xdc, 0xd8, 0xf6, 0x0b, 0x98, 0xbe, 0x21, 0x83, 0x0c, 0xee, 0x5e, 0xf2, 0x27, 0x01, 0xf9,
+		    0x64, 0x1a, 0x44, 0x18, 0xd0, 0x4c, 0x04, 0x14, 0xae, 0xff, 0x08, 0x87, 0x6b, 0x34, 0xab, 0x56,
+		    0xa1, 0xd4, 0x25, 0xa1, 0x22, 0x58, 0x33, 0x54, 0x9a, 0xdb, 0x84, 0x1b, 0x51, 0xc9, 0xb3, 0x17,
+		    0x6a, 0x27, 0x2b, 0xde, 0xbb, 0xa1, 0xd0, 0x78, 0x47, 0x8f, 0x62, 0xb3, 0x97, 0xf3, 0x3c, 0x8d }, 64 },
+		{ "empty password",
+		  "", 0,
+		  "salt", 4,
+		  2,
+		  { 0x62, 0x38, 0x44, 0x66, 0x26, 0x4d, 0xaa, 0xdc, 0x41, 0x44, 0x01, 0x8c, 0x6b, 0xd8, 0x64, 0x64,
+		    0x82, 0x72, 0xb3, 0x4d, 0xa8, 0x98, 0x0d, 0x31, 0x52, 0x1f, 0xfc, 0xce, 0x92, 0xae, 0x00, 0x3b }, 32 },
+		{ "empty salt",
+		  "password", 8,
+		  "", 0,
+		  2,
+		  { 0x8b, 0xc2, 0xf9, 0x16, 0x7a, 0x81, 0xcd, 0xcf, 0xad, 0x12, 0x35, 0xcd, 0x90, 0x47, 0xf1, 0x13,
+		    0x62, 0x71, 0xc1, 0xf9, 0x78, 0xfc, 0xfc, 0xb3, 0x5e, 0x22, 0xdb, 0xea, 0xfa, 0x46, 0x34, 0xf6 }, 32 },
+		{ "empty password and salt",
+		  "", 0,
+		  "", 0,
+		  1,
+		  { 0xf7, 0xce, 0x0b, 0x65, 0x3d, 0x2d, 0x72, 0xa4, 0x10, 0x8c, 0xf5, 0xab, 0xe9, 0x12, 0xff, 0xdd,
+		    0x77, 0x76, 0x16, 0xdb, 0xbb, 0x27, 0xa7, 0x0e, 0x82, 0x04, 0xf3, 0xae, 0x2d, 0x0f, 0x6f, 0xad }, 32 },
+		{ "password of block size",
+		  "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp", 64,
+		  "salt", 4,
+		  2,
+		  { 0xda, 0x45, 0xf9, 0xb3, 0xe3, 0x9e, 0x00, 0x6a, 0x52, 0xe9, 0x7a, 0x70, 0x7d, 0xfb, 0xc4, 0x80,
+		    0xb6, 0x50, 0x73, 0x63, 0x7b, 0x72, 0x89, 0x17, 0x6b, 0xf8, 0xf8, 0xf0, 0x06, 0x28, 0xb8, 0x3c }, 32 },
+		{ "password larger than block size",
+		  "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp", 65,
+		  "salt", 4,
+		  2,
+		  { 0x6f, 0x35, 0x53, 0xa1, 0x4d, 0xcf, 0x0e, 0x73, 0x27, 0x1c, 0x6e, 0x26, 0xca, 0x06, 0x69, 0x3c,
+		    0x24, 0xa7, 0xd8, 0xc0, 0x09, 0x2d, 0xa9, 0xdd, 0x42, 0x52, 0xf8, 0x01, 0x3d, 0x55, 0x96, 0x08 }, 32 },
+		{ "salt larger than block size",
+		  "password", 8,
+		  "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", 65,
+		  2,
+		  { 0xd6, 0x21, 0xf9, 0xf7, 0x3a, 0xe3, 0xb1, 0xcc, 0x24, 0xd5, 0xb5, 0xc3, 0x53, 0xff, 0xdb, 0x77,
+		    0x24, 0x22, 0x8c, 0x9f, 0x80, 0x2a, 0xe1, 0x29, 0x3f, 0x86, 0x34, 0x9f, 0xf0, 0x36, 0xc2, 0xc8 }, 32 },
+		{ "output of 1 byte",
+		  "password", 8,
+		  "salt", 4,
+		  3,
+		  { 0xad }, 1 },
+		{ "output of 2 blocks",
+		  "password", 8,
+		  "salt", 4,
+		  3,
+		  { 0xad, 0x35, 0x24, 0x0a, 0xc6, 0x83, 0xfe, 0xbf, 0xaf, 0x3c, 0xd4, 0x9d, 0x84, 0x54, 0x73, 0xfb,
+		    0xbb, 0xaa, 0x24, 0x37, 0xf5, 0xf8, 0x2d, 0x5a, 0x41, 0x5a, 0xe0, 0x0a, 0xc7, 0x6c, 0x6b, 0xfc,
+		    0xcf, 0x9a, 0x9b, 0x8d, 0x6d, 0x2f, 0xe4, 0xa1, 0xe7, 0x00, 0xc4, 0x46, 0x0b, 0x04, 0x0d, 0xbe,
+		    0xd6, 0x92, 0xc1, 0xcb, 0x85, 0xa7, 0x47, 0xf3, 0x55, 0x88, 0xc0, 0x89, 0x30, 0xfc, 0xfc, 0x41 }, 64 },
+		{ "output of 2 blocks and 1 byte",
+		  "password", 8,
+		  "salt", 4,
+		  3,
+		  { 0xad, 0x35, 0x24, 0x0a, 0xc6, 0x83, 0xfe, 0xbf, 0xaf, 0x3c, 0xd4, 0x9d, 0x84, 0x54, 0x73, 0xfb,
+		    0xbb, 0xaa, 0x24, 0x37, 0xf5, 0xf8, 0x2d, 0x5a, 0x41, 0x5a, 0xe0, 0x0a, 0xc7, 0x6c, 0x6b, 0xfc,
+		    0xcf, 0x9a, 0x9b, 0x8d, 0x6d, 0x2f, 0xe4, 0xa1, 0xe7, 0x00, 0xc4, 0x46, 0x0b, 0x04, 0x0d, 0xbe,
+		    0xd6, 0x92, 0xc1, 0xcb, 0x85, 0xa7, 0x47, 0xf3, 0x55, 0x88, 0xc0, 0x89, 0x30, 0xfc, 0xfc, 0x41,
+		    0xac }, 65 },
+	};
+
+	libcerror_error_t *error  = NULL;
+	size_t output_data_size   = 0;
+	int result                = 0;
+	int test_number           = 0;
+
+#if ( SIZEOF_SIZE_T > 4 )
+	int number_of_error_tests = 9;
+#else
+	int number_of_error_tests = 8;
+#endif
+#if defined( HAVE_HMAC_TEST_MEMORY )
+	uint8_t long_password[ 65 ];
+
+#if defined( HAVE_LIBCRYPTO )
+	int number_of_malloc_fail_tests = 2;
+#else
+	int number_of_malloc_fail_tests = 3;
+#endif
+	if( memory_set(
+	     long_password,
+	     'p',
+	     65 ) == NULL )
+	{
+		goto on_error;
+	}
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+
+	/* Test regular cases
+	 */
+	for( test_number = 0;
+	     test_number < 11;
+	     test_number++ )
+	{
+		output_data[ test_vectors[ test_number ].output_data_size ] = 0xa5;
+
+		result = libhmac_sha256_calculate_pbkdf2(
+		          (uint8_t *) test_vectors[ test_number ].password,
+		          test_vectors[ test_number ].password_size,
+		          (uint8_t *) test_vectors[ test_number ].salt,
+		          test_vectors[ test_number ].salt_size,
+		          test_vectors[ test_number ].number_of_iterations,
+		          output_data,
+		          test_vectors[ test_number ].output_data_size,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = memory_compare(
+		          output_data,
+		          test_vectors[ test_number ].output_data,
+		          test_vectors[ test_number ].output_data_size );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		HMAC_TEST_ASSERT_EQUAL_UINT8(
+		 "output_data[ output_data_size ]",
+		 output_data[ test_vectors[ test_number ].output_data_size ],
+		 0xa5 );
+	}
+	/* Test error cases, with one invalid argument each
+	 */
+	for( test_number = 0;
+	     test_number < number_of_error_tests;
+	     test_number++ )
+	{
+		output_data_size = LIBHMAC_SHA256_HASH_SIZE;
+
+		if( test_number == 6 )
+		{
+			output_data_size = 0;
+		}
+		else if( test_number == 7 )
+		{
+			output_data_size = (size_t) SSIZE_MAX + 1;
+		}
+		else if( test_number == 8 )
+		{
+			/* More than 2^32 - 1 blocks
+			 */
+			output_data_size = ( (size_t) UINT32_MAX * LIBHMAC_SHA256_HASH_SIZE ) + 1;
+		}
+		result = libhmac_sha256_calculate_pbkdf2(
+		          ( test_number == 0 ) ? NULL : password,
+		          ( test_number == 1 ) ? (size_t) SSIZE_MAX + 1 : 8,
+		          ( test_number == 2 ) ? NULL : salt,
+		          ( test_number == 3 ) ? (size_t) SSIZE_MAX + 1 : 4,
+		          ( test_number == 4 ) ? 0 : 1,
+		          ( test_number == 5 ) ? NULL : output_data,
+		          output_data_size,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#if defined( HAVE_HMAC_TEST_MEMORY )
+
+	/* Test libhmac_sha256_calculate_pbkdf2 with password size <= block size and malloc failing
+	 */
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		hmac_test_malloc_attempts_before_fail = test_number;
+
+		result = libhmac_sha256_calculate_pbkdf2(
+		          password,
+		          8,
+		          salt,
+		          4,
+		          1,
+		          output_data,
+		          LIBHMAC_SHA256_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_malloc_attempts_before_fail != -1 )
+		{
+			hmac_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Test libhmac_sha256_calculate_pbkdf2 with password size > block size and malloc failing
+	 */
+	for( test_number = 0;
+	     test_number < 1;
+	     test_number++ )
+	{
+		hmac_test_malloc_attempts_before_fail = test_number;
+
+		result = libhmac_sha256_calculate_pbkdf2(
+		          long_password,
+		          65,
+		          salt,
+		          4,
+		          1,
+		          output_data,
+		          LIBHMAC_SHA256_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_malloc_attempts_before_fail != -1 )
+		{
+			hmac_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if !defined( HAVE_LIBCRYPTO )
+
+	/* Test libhmac_sha256_calculate_pbkdf2 with password size <= block size and memcpy failing
+	 */
+	for( test_number = 0;
+	     test_number < 18;
+	     test_number++ )
+	{
+		hmac_test_memcpy_attempts_before_fail = test_number;
+
+		result = libhmac_sha256_calculate_pbkdf2(
+		          password,
+		          8,
+		          salt,
+		          4,
+		          1,
+		          output_data,
+		          LIBHMAC_SHA256_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_memcpy_attempts_before_fail != -1 )
+		{
+			hmac_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Test libhmac_sha256_calculate_pbkdf2 with password size <= block size and memset failing
+	 */
+	for( test_number = 0;
+	     test_number < 17;
+	     test_number++ )
+	{
+		hmac_test_memset_attempts_before_fail = test_number;
+
+		result = libhmac_sha256_calculate_pbkdf2(
+		          password,
+		          8,
+		          salt,
+		          4,
+		          1,
+		          output_data,
 		          LIBHMAC_SHA256_HASH_SIZE,
 		          &error );
 
@@ -1487,6 +1893,10 @@ int main(
 	HMAC_TEST_RUN(
 	 "libhmac_sha256_calculate_hmac",
 	 hmac_test_sha256_calculate_hmac );
+
+	HMAC_TEST_RUN(
+	 "libhmac_sha256_calculate_pbkdf2",
+	 hmac_test_sha256_calculate_pbkdf2 );
 
 	HMAC_TEST_RUN(
 	 "libhmac_sha256_initialize",

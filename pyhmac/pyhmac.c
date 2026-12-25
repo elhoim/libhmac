@@ -81,6 +81,13 @@ PyMethodDef pyhmac_module_methods[] = {
 	  "\n"
 	  "Calculates the SHA1 HMAC of the data." },
 
+	{ "sha1_calculate_pbkdf2",
+	  (PyCFunction) pyhmac_sha1_calculate_pbkdf2,
+	  METH_VARARGS | METH_KEYWORDS,
+	  "sha1_calculate_pbkdf2(password, salt, number_of_iterations, output_size) -> Bytes\n"
+	  "\n"
+	  "Calculates the SHA1 PBKDF2 of the password." },
+
 	{ "sha224_calculate",
 	  (PyCFunction) pyhmac_sha224_calculate,
 	  METH_VARARGS | METH_KEYWORDS,
@@ -94,6 +101,13 @@ PyMethodDef pyhmac_module_methods[] = {
 	  "sha224_calculate_hmac(key, data) -> Bytes\n"
 	  "\n"
 	  "Calculates the SHA224 HMAC of the data." },
+
+	{ "sha224_calculate_pbkdf2",
+	  (PyCFunction) pyhmac_sha224_calculate_pbkdf2,
+	  METH_VARARGS | METH_KEYWORDS,
+	  "sha224_calculate_pbkdf2(password, salt, number_of_iterations, output_size) -> Bytes\n"
+	  "\n"
+	  "Calculates the SHA224 PBKDF2 of the password." },
 
 	{ "sha256_calculate",
 	  (PyCFunction) pyhmac_sha256_calculate,
@@ -109,6 +123,13 @@ PyMethodDef pyhmac_module_methods[] = {
 	  "\n"
 	  "Calculates the SHA256 HMAC of the data." },
 
+	{ "sha256_calculate_pbkdf2",
+	  (PyCFunction) pyhmac_sha256_calculate_pbkdf2,
+	  METH_VARARGS | METH_KEYWORDS,
+	  "sha256_calculate_pbkdf2(password, salt, number_of_iterations, output_size) -> Bytes\n"
+	  "\n"
+	  "Calculates the SHA256 PBKDF2 of the password." },
+
 	{ "sha512_calculate",
 	  (PyCFunction) pyhmac_sha512_calculate,
 	  METH_VARARGS | METH_KEYWORDS,
@@ -122,6 +143,13 @@ PyMethodDef pyhmac_module_methods[] = {
 	  "sha512_calculate_hmac(key, data) -> Bytes\n"
 	  "\n"
 	  "Calculates the SHA512 HMAC of the data." },
+
+	{ "sha512_calculate_pbkdf2",
+	  (PyCFunction) pyhmac_sha512_calculate_pbkdf2,
+	  METH_VARARGS | METH_KEYWORDS,
+	  "sha512_calculate_pbkdf2(password, salt, number_of_iterations, output_size) -> Bytes\n"
+	  "\n"
+	  "Calculates the SHA512 PBKDF2 of the password." },
 
 	/* Sentinel */
 	{ NULL, NULL, 0, NULL }
