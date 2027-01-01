@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #endif
 
+#include "hmac_test_function_hooks.h"
 #include "hmac_test_libcerror.h"
 #include "hmac_test_macros.h"
 #include "hmac_test_unused.h"
@@ -912,6 +913,152 @@ on_error:
 	return( 0 );
 }
 
+#if defined( HAVE_HMAC_TEST_FUNCTION_HOOKS )
+
+/* Tests the byte size string functions with failing system functions
+ * Returns 1 if successful or 0 if not
+ */
+int hmac_test_tools_byte_size_string_function_errors(
+     void )
+{
+	system_character_t byte_size_string[ 32 ];
+
+	libcerror_error_t *error = NULL;
+	uint64_t size            = 12345;
+	int result               = 0;
+
+	/* Test byte_size_string_create with localeconv failing
+	 */
+	hmac_test_localeconv_attempts_before_fail = 0;
+
+	result = byte_size_string_create(
+	          byte_size_string,
+	          32,
+	          (uint64_t) 1500,
+	          BYTE_SIZE_STRING_UNIT_MEGABYTE,
+	          &error );
+
+	if( hmac_test_localeconv_attempts_before_fail != -1 )
+	{
+		hmac_test_localeconv_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test byte_size_string_create with snprintf failing
+	 * with and without a remainder
+	 */
+	hmac_test_snprintf_attempts_before_fail = 0;
+
+	result = byte_size_string_create(
+	          byte_size_string,
+	          32,
+	          (uint64_t) 1500,
+	          BYTE_SIZE_STRING_UNIT_MEGABYTE,
+	          &error );
+
+	if( hmac_test_snprintf_attempts_before_fail != -1 )
+	{
+		hmac_test_snprintf_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	hmac_test_snprintf_attempts_before_fail = 0;
+
+	result = byte_size_string_create(
+	          byte_size_string,
+	          32,
+	          (uint64_t) 512,
+	          BYTE_SIZE_STRING_UNIT_MEGABYTE,
+	          &error );
+
+	if( hmac_test_snprintf_attempts_before_fail != -1 )
+	{
+		hmac_test_snprintf_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test byte_size_string_convert with localeconv failing
+	 */
+	hmac_test_localeconv_attempts_before_fail = 0;
+
+	result = byte_size_string_convert(
+	          _SYSTEM_STRING( "1.5 MB" ),
+	          6,
+	          &size,
+	          &error );
+
+	if( hmac_test_localeconv_attempts_before_fail != -1 )
+	{
+		hmac_test_localeconv_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		HMAC_TEST_ASSERT_EQUAL_UINT64(
+		 "size",
+		 size,
+		 (uint64_t) 12345 );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -934,6 +1081,14 @@ int main(
 	HMAC_TEST_RUN(
 	 "byte_size_string_convert",
 	 hmac_test_tools_byte_size_string_convert );
+
+#if defined( HAVE_HMAC_TEST_FUNCTION_HOOKS )
+
+	HMAC_TEST_RUN(
+	 "byte_size_string_function_errors",
+	 hmac_test_tools_byte_size_string_function_errors );
+
+#endif /* defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) */
 
 	return( EXIT_SUCCESS );
 

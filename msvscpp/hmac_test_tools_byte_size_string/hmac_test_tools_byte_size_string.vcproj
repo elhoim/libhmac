@@ -180,6 +180,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\tests\hmac_test_function_hooks.c"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\hmac_test_tools_byte_size_string.c"
 				>
 			</File>
@@ -191,6 +195,10 @@
 			>
 			<File
 				RelativePath="..\..\hmactools\byte_size_string.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\tests\hmac_test_function_hooks.h"
 				>
 			</File>
 			<File

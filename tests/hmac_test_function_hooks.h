@@ -23,6 +23,7 @@
 #define _HMAC_TEST_FUNCTION_HOOKS_H
 
 #include <common.h>
+#include <types.h>
 
 #if defined( __cplusplus )
 extern "C" {
@@ -51,13 +52,39 @@ extern "C" {
 
 #if defined( HAVE_HMAC_TEST_FUNCTION_HOOKS )
 
+extern int hmac_test_close_attempts_before_fail;
+
 extern int hmac_test_fclose_attempts_before_fail;
 
 extern int hmac_test_fprintf_attempts_before_fail;
 
+extern int hmac_test_localeconv_attempts_before_fail;
+
+extern int hmac_test_read_attempts_before_fail;
+
+extern ssize_t hmac_test_read_fail_result;
+
+extern int hmac_test_read_raise_signal;
+
 extern int hmac_test_setvbuf_attempts_before_fail;
 
 extern int hmac_test_signal_attempts_before_fail;
+
+extern int hmac_test_snprintf_attempts_before_fail;
+
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+
+extern int hmac_test_evp_digestfinal_ex_attempts_before_fail;
+
+extern int hmac_test_evp_digestupdate_attempts_before_fail;
+
+extern int hmac_test_evp_md_ctx_free_attempts_before_arm;
+
+extern int *hmac_test_evp_md_ctx_free_armed_counter;
+
+extern int hmac_test_evp_md_ctx_free_armed_value;
+
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) */
 
 #endif /* defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) */
 

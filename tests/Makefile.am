@@ -55,6 +55,7 @@ check_PROGRAMS = \
 	hmac_test_tools_byte_size_string \
 	hmac_test_tools_digest_hash \
 	hmac_test_tools_getopt \
+	hmac_test_tools_hmacsum \
 	hmac_test_tools_output \
 	hmac_test_tools_signal \
 	hmac_test_tools_sum_handle
@@ -70,6 +71,7 @@ hmac_test_error_LDADD = \
 	@LIBCERROR_LIBADD@
 
 hmac_test_md5_SOURCES = \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
 	hmac_test_libhmac.h \
 	hmac_test_libcerror.h \
 	hmac_test_macros.h \
@@ -94,6 +96,7 @@ hmac_test_md5_context_LDADD = \
 	@LIBCERROR_LIBADD@
 
 hmac_test_sha1_SOURCES = \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
 	hmac_test_libhmac.h \
 	hmac_test_libcerror.h \
 	hmac_test_macros.h \
@@ -118,6 +121,7 @@ hmac_test_sha1_context_LDADD = \
 	@LIBCERROR_LIBADD@
 
 hmac_test_sha224_SOURCES = \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
 	hmac_test_libhmac.h \
 	hmac_test_libcerror.h \
 	hmac_test_macros.h \
@@ -142,6 +146,7 @@ hmac_test_sha224_context_LDADD = \
 	@LIBCERROR_LIBADD@
 
 hmac_test_sha256_SOURCES = \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
 	hmac_test_libhmac.h \
 	hmac_test_libcerror.h \
 	hmac_test_macros.h \
@@ -166,6 +171,7 @@ hmac_test_sha256_context_LDADD = \
 	@LIBCERROR_LIBADD@
 
 hmac_test_sha512_SOURCES = \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
 	hmac_test_libhmac.h \
 	hmac_test_libcerror.h \
 	hmac_test_macros.h \
@@ -200,6 +206,7 @@ hmac_test_support_LDADD = \
 
 hmac_test_tools_byte_size_string_SOURCES = \
 	../hmactools/byte_size_string.c ../hmactools/byte_size_string.h \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
 	hmac_test_libcerror.h \
 	hmac_test_macros.h \
 	hmac_test_tools_byte_size_string.c \
@@ -228,6 +235,43 @@ hmac_test_tools_getopt_SOURCES = \
 hmac_test_tools_getopt_LDADD = \
 	@LIBCNOTIFY_LIBADD@ \
 	@LIBCERROR_LIBADD@
+
+hmac_test_tools_hmacsum_SOURCES = \
+	../hmactools/byte_size_string.c ../hmactools/byte_size_string.h \
+	../hmactools/digest_hash.c ../hmactools/digest_hash.h \
+	../hmactools/hmactools_getopt.c ../hmactools/hmactools_getopt.h \
+	../hmactools/hmactools_libcerror.h \
+	../hmactools/hmactools_libcfile.h \
+	../hmactools/hmactools_libclocale.h \
+	../hmactools/hmactools_libcnotify.h \
+	../hmactools/hmactools_libcpath.h \
+	../hmactools/hmactools_libcsplit.h \
+	../hmactools/hmactools_libhmac.h \
+	../hmactools/hmactools_libuna.h \
+	../hmactools/hmactools_output.c ../hmactools/hmactools_output.h \
+	../hmactools/hmactools_signal.c ../hmactools/hmactools_signal.h \
+	../hmactools/hmactools_system_split_string.h \
+	../hmactools/hmactools_unused.h \
+	../hmactools/sum_handle.c ../hmactools/sum_handle.h \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
+	hmac_test_libcerror.h \
+	hmac_test_libhmac.h \
+	hmac_test_macros.h \
+	hmac_test_memory.c hmac_test_memory.h \
+	hmac_test_tools_hmacsum.c \
+	hmac_test_unused.h
+
+hmac_test_tools_hmacsum_LDADD = \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	../libhmac/libhmac.la \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@LIBINTL@ \
+	@PTHREAD_LIBADD@
 
 hmac_test_tools_output_SOURCES = \
 	../hmactools/hmactools_output.c ../hmactools/hmactools_output.h \
@@ -265,6 +309,7 @@ hmac_test_tools_sum_handle_SOURCES = \
 	../hmactools/hmactools_libuna.h \
 	../hmactools/hmactools_system_split_string.h \
 	../hmactools/sum_handle.c ../hmactools/sum_handle.h \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
 	hmac_test_libcerror.h \
 	hmac_test_libhmac.h \
 	hmac_test_macros.h \

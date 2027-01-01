@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #endif
 
+#include "hmac_test_function_hooks.h"
 #include "hmac_test_libcerror.h"
 #include "hmac_test_libhmac.h"
 #include "hmac_test_macros.h"
@@ -2109,6 +2110,266 @@ on_error:
 	return( 0 );
 }
 
+#if defined( HAVE_HMAC_TEST_FUNCTION_HOOKS )
+
+/* Tests the sum_handle functions with failing file and digest functions
+ * Returns 1 if successful or 0 if not
+ */
+int hmac_test_tools_sum_handle_function_errors(
+     void )
+{
+	libcerror_error_t *error               = NULL;
+	sum_handle_t *sum_handle               = NULL;
+	int result                             = 0;
+	int test_number                        = 0;
+
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+	int number_of_process_input_fail_tests = 3;
+#else
+	int number_of_process_input_fail_tests = 2;
+#endif
+
+	/* Initialize test
+	 */
+	result = hmac_test_tools_sum_handle_create_input_file();
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = sum_handle_initialize(
+	          &sum_handle,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = sum_handle_open_input(
+	          sum_handle,
+	          _SYSTEM_STRING( HMAC_TEST_TOOLS_SUM_HANDLE_INPUT_FILENAME ),
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test sum_handle_close with close failing
+	 */
+	hmac_test_close_attempts_before_fail = 0;
+
+	result = sum_handle_close(
+	          sum_handle,
+	          &error );
+
+	if( hmac_test_close_attempts_before_fail != -1 )
+	{
+		hmac_test_close_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	result = sum_handle_close(
+	          sum_handle,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test sum_handle_free with close failing
+	 */
+	result = sum_handle_open_input(
+	          sum_handle,
+	          _SYSTEM_STRING( HMAC_TEST_TOOLS_SUM_HANDLE_INPUT_FILENAME ),
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	hmac_test_close_attempts_before_fail = 0;
+
+	result = sum_handle_free(
+	          &sum_handle,
+	          &error );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "sum_handle",
+	 sum_handle );
+
+	if( hmac_test_close_attempts_before_fail != -1 )
+	{
+		hmac_test_close_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test sum_handle_process_input with read failing, an unexpected end of data
+	 * and EVP_DigestUpdate failing
+	 */
+	for( test_number = 0;
+	     test_number < number_of_process_input_fail_tests;
+	     test_number++ )
+	{
+		result = sum_handle_initialize(
+		          &sum_handle,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = sum_handle_open_input(
+		          sum_handle,
+		          _SYSTEM_STRING( HMAC_TEST_TOOLS_SUM_HANDLE_INPUT_FILENAME ),
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		if( test_number == 0 )
+		{
+			hmac_test_read_attempts_before_fail = 0;
+		}
+		else if( test_number == 1 )
+		{
+			hmac_test_read_fail_result          = 0;
+			hmac_test_read_attempts_before_fail = 0;
+		}
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+		else
+		{
+			hmac_test_evp_digestupdate_attempts_before_fail = 0;
+		}
+#endif
+		result = sum_handle_process_input(
+		          sum_handle,
+		          &error );
+
+		hmac_test_read_fail_result = -1;
+
+		if( hmac_test_read_attempts_before_fail != -1 )
+		{
+			hmac_test_read_attempts_before_fail = -1;
+		}
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+		else if( hmac_test_evp_digestupdate_attempts_before_fail != -1 )
+		{
+			hmac_test_evp_digestupdate_attempts_before_fail = -1;
+		}
+#endif
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		result = sum_handle_free(
+		          &sum_handle,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	/* Clean up
+	 */
+	result = hmac_test_tools_sum_handle_remove_input_file();
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( sum_handle != NULL )
+	{
+		sum_handle_free(
+		 &sum_handle,
+		 NULL );
+	}
+	hmac_test_tools_sum_handle_remove_input_file();
+
+	return( 0 );
+}
+
+#endif /* defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) */
+
 /* Tests the sum_handle_set_digest_types function
  * Returns 1 if successful or 0 if not
  */
@@ -2333,6 +2594,51 @@ int hmac_test_tools_sum_handle_set_digest_types(
 	HMAC_TEST_ASSERT_IS_NULL(
 	 "sum_handle",
 	 sum_handle );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test an empty digest types string
+	 */
+	result = sum_handle_initialize(
+	          &sum_handle,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = sum_handle_set_digest_types(
+	          sum_handle,
+	          _SYSTEM_STRING( "" ),
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = sum_handle_free(
+	          &sum_handle,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	HMAC_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -2834,6 +3140,14 @@ int main(
 	HMAC_TEST_RUN(
 	 "sum_handle_process_input",
 	 hmac_test_tools_sum_handle_process_input );
+
+#if defined( HAVE_HMAC_TEST_FUNCTION_HOOKS )
+
+	HMAC_TEST_RUN(
+	 "sum_handle_function_errors",
+	 hmac_test_tools_sum_handle_function_errors );
+
+#endif /* defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) */
 
 	HMAC_TEST_RUN(
 	 "sum_handle_set_digest_types",
