@@ -31,6 +31,7 @@
 #include <stdlib.h>
 #endif
 
+#include "hmac_test_function_hooks.h"
 #include "hmac_test_libcerror.h"
 #include "hmac_test_libhmac.h"
 #include "hmac_test_macros.h"
@@ -209,7 +210,7 @@ int hmac_test_sha224_calculate_hmac(
 	uint8_t hmac[ LIBHMAC_SHA224_HASH_SIZE ];
 	uint8_t long_key[ 131 ];
 
-	hmac_test_sha224_test_vector_t test_vectors[ 7 ] = {
+	hmac_test_sha224_test_vector_t test_vectors[ 9 ] = {
 		/* RFC 4231 test vectors
 		 */
 		{ "RFC 4231 test vector 1",
@@ -286,6 +287,25 @@ int hmac_test_sha224_calculate_hmac(
 		    'g', 'o', 'r', 'i', 't', 'h', 'm', '.' }, 152,
 		  { 0x3a, 0x85, 0x41, 0x66, 0xac, 0x5d, 0x9f, 0x02, 0x3f, 0x54, 0xd5, 0x17, 0xd0, 0xb3, 0x9d, 0xbd,
 		    0x94, 0x67, 0x70, 0xdb, 0x9c, 0x2b, 0x95, 0xc9, 0xf6, 0xf5, 0x65, 0xd1 }, 28 },
+		/* Keys at the limit of the block size
+		 */
+		{ "Key of block size",
+		  { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+		    0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20,
+		    0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f, 0x30,
+		    0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x3f, 0x40 }, 64,
+		  { 'H', 'i', ' ', 'T', 'h', 'e', 'r', 'e' }, 8,
+		  { 0xe9, 0x18, 0xdb, 0x1f, 0x2f, 0x6d, 0x3b, 0x40, 0x6e, 0xac, 0x98, 0x63, 0x57, 0xd2, 0xfe, 0xb9,
+		    0xf4, 0x6d, 0x55, 0x66, 0x95, 0xa6, 0x18, 0xc4, 0xc3, 0x25, 0x17, 0x81 }, 28 },
+		{ "Key of block size + 1",
+		  { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+		    0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20,
+		    0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f, 0x30,
+		    0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x3f, 0x40,
+		    0x41 }, 65,
+		  { 'H', 'i', ' ', 'T', 'h', 'e', 'r', 'e' }, 8,
+		  { 0x7e, 0xda, 0x48, 0x9d, 0x4a, 0xfa, 0x53, 0xba, 0xfc, 0x8a, 0x2a, 0x6f, 0x0f, 0x9e, 0x81, 0x4f,
+		    0xce, 0x30, 0xe8, 0x8e, 0xa2, 0x48, 0x0e, 0x01, 0xdb, 0x07, 0x19, 0x30 }, 28 },
 	};
 
 	libcerror_error_t *error                  = NULL;
@@ -319,7 +339,7 @@ int hmac_test_sha224_calculate_hmac(
 	/* Test regular cases
 	 */
 	for( test_number = 0;
-	     test_number < 7;
+	     test_number < 9;
 	     test_number++ )
 	{
 		result = libhmac_sha224_calculate_hmac(
@@ -680,6 +700,329 @@ int hmac_test_sha224_calculate_hmac(
 #endif /* !defined( HAVE_LIBCRYPTO ) */
 
 #endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+
+#if defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) && defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+
+	/* Test libhmac_sha224_calculate_hmac with key size <= block size and EVP_DigestUpdate failing
+	 */
+	for( test_number = 0;
+	     test_number < 4;
+	     test_number++ )
+	{
+		hmac_test_evp_digestupdate_attempts_before_fail = test_number;
+
+		result = libhmac_sha224_calculate_hmac(
+		          test_vectors[ 0 ].key,
+		          test_vectors[ 0 ].key_size,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA224_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_evp_digestupdate_attempts_before_fail != -1 )
+		{
+			hmac_test_evp_digestupdate_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Test libhmac_sha224_calculate_hmac with key size <= block size and EVP_DigestFinal_ex failing
+	 */
+	for( test_number = 0;
+	     test_number < 2;
+	     test_number++ )
+	{
+		hmac_test_evp_digestfinal_ex_attempts_before_fail = test_number;
+
+		result = libhmac_sha224_calculate_hmac(
+		          test_vectors[ 0 ].key,
+		          test_vectors[ 0 ].key_size,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA224_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_evp_digestfinal_ex_attempts_before_fail != -1 )
+		{
+			hmac_test_evp_digestfinal_ex_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Test libhmac_sha224_calculate_hmac with key size > block size and EVP_DigestUpdate failing
+	 */
+	for( test_number = 0;
+	     test_number < 5;
+	     test_number++ )
+	{
+		hmac_test_evp_digestupdate_attempts_before_fail = test_number;
+
+		result = libhmac_sha224_calculate_hmac(
+		          long_key,
+		          131,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA224_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_evp_digestupdate_attempts_before_fail != -1 )
+		{
+			hmac_test_evp_digestupdate_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Test libhmac_sha224_calculate_hmac with key size > block size and EVP_DigestFinal_ex failing
+	 */
+	for( test_number = 0;
+	     test_number < 3;
+	     test_number++ )
+	{
+		hmac_test_evp_digestfinal_ex_attempts_before_fail = test_number;
+
+		result = libhmac_sha224_calculate_hmac(
+		          long_key,
+		          131,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA224_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_evp_digestfinal_ex_attempts_before_fail != -1 )
+		{
+			hmac_test_evp_digestfinal_ex_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+
+	/* Test libhmac_sha224_calculate_hmac with malloc failing after
+	 * the inner hash context was freed
+	 */
+	hmac_test_evp_md_ctx_free_attempts_before_arm = 0;
+	hmac_test_evp_md_ctx_free_armed_counter       = &hmac_test_malloc_attempts_before_fail;
+	hmac_test_evp_md_ctx_free_armed_value         = 0;
+
+	result = libhmac_sha224_calculate_hmac(
+	          test_vectors[ 0 ].key,
+	          test_vectors[ 0 ].key_size,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( ( hmac_test_evp_md_ctx_free_attempts_before_arm != -1 )
+	 || ( hmac_test_malloc_attempts_before_fail != -1 ) )
+	{
+		hmac_test_evp_md_ctx_free_attempts_before_arm = -1;
+		hmac_test_malloc_attempts_before_fail         = -1;
+
+		libcerror_error_free(
+		 &error );
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#if defined( OPTIMIZATION_DISABLED )
+
+	/* Without optimization disabled the compiler can inline memset and memcpy
+	 * in which case the failure would be injected into OpenSSL
+	 */
+
+	/* Test libhmac_sha224_calculate_hmac with memset failing while clearing
+	 * the outer padding, inner padding and key data
+	 */
+	for( test_number = 0;
+	     test_number < 3;
+	     test_number++ )
+	{
+		hmac_test_evp_md_ctx_free_attempts_before_arm = 1;
+		hmac_test_evp_md_ctx_free_armed_counter       = &hmac_test_memset_attempts_before_fail;
+		hmac_test_evp_md_ctx_free_armed_value         = test_number;
+
+		result = libhmac_sha224_calculate_hmac(
+		          test_vectors[ 0 ].key,
+		          test_vectors[ 0 ].key_size,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA224_HASH_SIZE,
+		          &error );
+
+		if( ( hmac_test_evp_md_ctx_free_attempts_before_arm != -1 )
+		 || ( hmac_test_memset_attempts_before_fail != -1 ) )
+		{
+			hmac_test_evp_md_ctx_free_attempts_before_arm = -1;
+			hmac_test_memset_attempts_before_fail         = -1;
+
+			libcerror_error_free(
+			 &error );
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Test libhmac_sha224_calculate_hmac with key size > block size and memset failing
+	 * to clear the remaining key data
+	 */
+	hmac_test_evp_md_ctx_free_attempts_before_arm = 0;
+	hmac_test_evp_md_ctx_free_armed_counter       = &hmac_test_memset_attempts_before_fail;
+	hmac_test_evp_md_ctx_free_armed_value         = 0;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( ( hmac_test_evp_md_ctx_free_attempts_before_arm != -1 )
+	 || ( hmac_test_memset_attempts_before_fail != -1 ) )
+	{
+		hmac_test_evp_md_ctx_free_attempts_before_arm = -1;
+		hmac_test_memset_attempts_before_fail         = -1;
+
+		libcerror_error_free(
+		 &error );
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libhmac_sha224_calculate_hmac with key size > block size and memcpy failing
+	 * to copy the key hash
+	 */
+	hmac_test_evp_md_ctx_free_attempts_before_arm = 0;
+	hmac_test_evp_md_ctx_free_armed_counter       = &hmac_test_memcpy_attempts_before_fail;
+	hmac_test_evp_md_ctx_free_armed_value         = 0;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( ( hmac_test_evp_md_ctx_free_attempts_before_arm != -1 )
+	 || ( hmac_test_memcpy_attempts_before_fail != -1 ) )
+	{
+		hmac_test_evp_md_ctx_free_attempts_before_arm = -1;
+		hmac_test_memcpy_attempts_before_fail         = -1;
+
+		libcerror_error_free(
+		 &error );
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+
+#endif /* defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) && defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) */
 
 	return( 1 );
 

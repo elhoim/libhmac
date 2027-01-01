@@ -60,6 +60,9 @@ static const hmactools_option_t hmac_test_tools_getopt_options2[] = {
 	{ 0, "source", "The source file to process" },
 	{ 0, "target_positional_argument_name_exceeding_width", "The target file to process" } };
 
+static const hmactools_option_t hmac_test_tools_getopt_options3[] = {
+	{ 0, "a_positional_argument_name_that_is_longer_than_the_maximum_usage_line_length_of_80_characters", "The source file" } };
+
 #if !defined( HAVE_GETOPT )
 
 static system_character_t *hmac_test_tools_getopt_arguments1[] = {
@@ -649,6 +652,15 @@ int hmac_test_tools_getopt_usage_fprint(
 	 hmac_test_tools_getopt_options2,
 	 (int) ( sizeof( hmac_test_tools_getopt_options2 ) / sizeof( hmactools_option_t ) ) );
 
+	/* Test wrapping of a positional argument that does not fit on the usage line
+	 */
+	hmactools_getopt_usage_fprint(
+	 stream,
+	 "testprogram",
+	 NULL,
+	 hmac_test_tools_getopt_options3,
+	 (int) ( sizeof( hmac_test_tools_getopt_options3 ) / sizeof( hmactools_option_t ) ) );
+
 	rewind(
 	 stream );
 
@@ -693,6 +705,15 @@ int hmac_test_tools_getopt_usage_fprint(
 	                 buffer,
 	                 "source",
 	                 6 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "search_result",
+	 search_result );
+
+	search_result = narrow_string_search_string(
+	                 buffer,
+	                 "Usage: testprogram\n                   a_positional_argument_name",
+	                 64 );
 
 	HMAC_TEST_ASSERT_IS_NOT_NULL(
 	 "search_result",

@@ -250,6 +250,11 @@ RUN_TEST_BINARIES(
   [SKIP_TOOLS_TESTS],
   [tools_byte_size_string tools_digest_hash tools_getopt tools_output tools_signal tools_sum_handle])
 
+AT_SETUP([hmac_test_tools_hmacsum])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}"])
+AT_CHECK([ath_fn_run_test_binary hmac_test_tools_hmacsum], [0], [ignore], [ignore])
+AT_CLEANUP
+
 RUN_TEST_HMACTOOL_AND_COMPARE_STDOUT(
   [hmacsum],
   [hmacsum],
@@ -282,6 +287,17 @@ AT_SETUP([hmacsum with invalid process buffer size: '-p invalid'])
 AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
 TEST_FILE=`ath_fn_resolve_test_file "$abs_srcdir/input/public/test1"`
 AT_CHECK([ath_fn_run_hmactools_binary hmacsum -p invalid "${TEST_FILE}"], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([hmacsum with options: '-d md5,sha1,sha224,sha256,sha512' and input: 'abc'])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([printf abc > abc.tmp])
+AT_CHECK([ath_fn_run_hmactools_binary hmacsum -d md5,sha1,sha224,sha256,sha512 abc.tmp], [0], [stdout], [ignore])
+AT_CHECK([grep 900150983cd24fb0d6963f7d28e17f72 stdout], [0], [ignore])
+AT_CHECK([grep a9993e364706816aba3e25717850c26c9cd0d89d stdout], [0], [ignore])
+AT_CHECK([grep 23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7 stdout], [0], [ignore])
+AT_CHECK([grep ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad stdout], [0], [ignore])
+AT_CHECK([grep ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f stdout], [0], [ignore])
 AT_CLEANUP
 
 AT_SETUP([hmacsum with invalid option: '-x'])

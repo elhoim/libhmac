@@ -14,6 +14,7 @@ MSVSCPP_FILES = \
 	hmac_test_tools_byte_size_string/hmac_test_tools_byte_size_string.vcproj \
 	hmac_test_tools_digest_hash/hmac_test_tools_digest_hash.vcproj \
 	hmac_test_tools_getopt/hmac_test_tools_getopt.vcproj \
+	hmac_test_tools_hmacsum/hmac_test_tools_hmacsum.vcproj \
 	hmac_test_tools_output/hmac_test_tools_output.vcproj \
 	hmac_test_tools_signal/hmac_test_tools_signal.vcproj \
 	hmac_test_tools_sum_handle/hmac_test_tools_sum_handle.vcproj \

@@ -188,6 +188,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\tests\hmac_test_function_hooks.c"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\hmac_test_memory.c"
 				>
 			</File>
@@ -247,6 +251,10 @@
 			</File>
 			<File
 				RelativePath="..\..\hmactools\sum_handle.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\tests\hmac_test_function_hooks.h"
 				>
 			</File>
 			<File
